@@ -19,13 +19,13 @@ export default function App() {
   }, []);
 
   if (error)
-    return <div className="grid min-h-screen place-items-center font-mono text-sm">API unreachable — start the FastAPI server on :8000.</div>;
-  if (!data) return <div className="grid min-h-screen place-items-center font-mono text-sm text-zinc-500">loading…</div>;
+    return <div className="grid min-h-screen place-items-center text-sm">API unreachable — start the FastAPI server on :8000.</div>;
+  if (!data) return <div className="grid min-h-screen place-items-center text-sm text-zinc-500">Loading…</div>;
 
   const { profile, skills, focus } = data;
   return (
     <>
-      <Navbar name={profile.name} github={profile.links.github} />
+      <Navbar name={profile.name} />
       <main>
         <Hero profile={profile} />
         <Projects projects={projects.projects} source={projects.source} />
@@ -34,8 +34,15 @@ export default function App() {
         <AskAI />
         <Contact profile={profile} />
       </main>
-      <footer className="border-t border-line py-8 text-center font-mono text-xs text-zinc-500">
-        © {new Date().getFullYear()} {profile.name} · Projects synced from GitHub
+      <footer className="border-t border-line">
+        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-6 py-8 text-xs text-zinc-500 sm:flex-row">
+          <span>© {new Date().getFullYear()} {profile.name}</span>
+          <span className="flex gap-5">
+            <a className="transition hover:text-white" href={profile.links.github} target="_blank" rel="noreferrer">GitHub</a>
+            <a className="transition hover:text-white" href={profile.links.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+            <a className="transition hover:text-white" href={`mailto:${profile.email}`}>Email</a>
+          </span>
+        </div>
       </footer>
     </>
   );

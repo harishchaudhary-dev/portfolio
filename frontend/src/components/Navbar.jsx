@@ -1,42 +1,52 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const links = [
-  ["projects", "#projects"],
-  ["focus", "#focus"],
-  ["skills", "#skills"],
-  ["ask", "#ask"],
-  ["contact", "#contact"],
+  ["Projects", "projects"],
+  ["Focus", "focus"],
+  ["Skills", "skills"],
+  ["Ask", "ask"],
 ];
 
-export default function Navbar({ name, github }) {
+export default function Navbar({ name }) {
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("");
+
+  useEffect(() => {
+    const ids = [...links.map((l) => l[1]), "contact"];
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    ids.forEach((id) => { const el = document.getElementById(id); el && io.observe(el); });
+    return () => io.disconnect();
+  }, []);
+
+  const cls = (id) => `text-sm transition ${active === id ? "text-white" : "text-zinc-400 hover:text-white"}`;
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-ink/90 backdrop-blur">
-      <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
-        <a href="#top" className="font-mono text-sm text-white">
-          <img src="/profile-sm.jpg" alt="" className="mr-2.5 inline-block h-7 w-7 rounded-full border border-line object-cover object-top align-middle" />
-          <span className="text-accent2">$</span> {name.split(" ")[0].toLowerCase()}
-          <span className="caret ml-1" />
+    <header className="sticky top-0 z-50 border-b border-line bg-ink/80 backdrop-blur-xl">
+      <nav className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6" aria-label="Primary">
+        <a href="#top" className="flex items-center gap-3 text-sm font-medium text-white">
+          <img src="/profile-sm.jpg" alt="" className="h-8 w-8 rounded-full object-cover object-top ring-1 ring-line" />
+          {name}
         </a>
-        <ul className="hidden items-center gap-6 font-mono text-xs sm:flex">
-          {links.map(([l, h]) => (
-            <li key={h}><a href={h} className="text-zinc-400 transition hover:text-white">./{l}</a></li>
-          ))}
+        <ul className="hidden items-center gap-8 sm:flex">
+          {links.map(([l, id]) => <li key={id}><a href={`#${id}`} className={cls(id)}>{l}</a></li>)}
           <li>
-            <a href={github} target="_blank" rel="noreferrer" className="rounded border border-line px-3 py-1.5 text-zinc-300 transition hover:border-accent hover:text-white">GitHub ↗</a>
+            <a href="#contact" className="rounded-md bg-white px-3.5 py-1.5 text-sm font-medium text-black transition hover:bg-zinc-200">Contact</a>
           </li>
         </ul>
-        <button aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}
+        <button aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}
           className="grid h-10 w-10 place-items-center rounded-md border border-line text-zinc-300 sm:hidden">
-          <span className="font-mono text-lg leading-none">{open ? "×" : "≡"}</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+          </svg>
         </button>
       </nav>
       {open && (
-        <ul className="border-t border-line bg-panel px-6 py-3 font-mono text-sm sm:hidden">
-          {links.map(([l, h]) => (
-            <li key={h}><a href={h} onClick={() => setOpen(false)} className="block py-3 text-zinc-300">./{l}</a></li>
+        <ul className="border-t border-line bg-panel px-6 py-2 sm:hidden">
+          {[...links, ["Contact", "contact"]].map(([l, id]) => (
+            <li key={id}><a href={`#${id}`} onClick={() => setOpen(false)} className="block border-b border-line/60 py-3.5 text-sm text-zinc-200 last:border-0">{l}</a></li>
           ))}
-          <li><a href={github} target="_blank" rel="noreferrer" className="block py-3 text-accent">GitHub ↗</a></li>
         </ul>
       )}
     </header>
