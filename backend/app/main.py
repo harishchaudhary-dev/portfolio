@@ -1,6 +1,8 @@
+import json
 import os
 import re
 import time
+from datetime import datetime, timezone
 from collections import Counter
 
 from fastapi import FastAPI, HTTPException, Request
@@ -10,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .data import FOCUS, PROFILE, SKILLS
+from .admin import DATA_DIR, MESSAGES, router as admin_router
 from .github import get_projects
 from .mailer import load_env, send_contact
 
@@ -47,6 +50,9 @@ def projects():
     return get_projects()
 
 
+app.include_router(admin_router)
+
+
 # ---------- Contact ----------
 class ContactIn(BaseModel):
     name: str = Field(min_length=1, max_length=100)
@@ -54,7 +60,6 @@ class ContactIn(BaseModel):
     message: str = Field(min_length=5, max_length=2000)
 
 
-_DATA = os.path.join(os.path.dirname(__file__), "..", "data")
 _recent: dict[str, list[float]] = {}
 
 
@@ -67,9 +72,10 @@ def contact(body: ContactIn, request: Request):
         raise HTTPException(429, "Too many messages, please try again later.")
     _recent[ip] = hits + [now]
 
-    os.makedirs(_DATA, exist_ok=True)  # always keep a copy
-    with open(os.path.join(_DATA, "messages.jsonl"), "a", encoding="utf-8") as f:
-        f.write(body.model_dump_json() + "\n")
+    os.makedirs(DATA_DIR, exist_ok=True)  # always keep a copy
+    record = {**body.model_dump(), "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    with open(MESSAGES, "a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
     emailed = send_contact(body.name, body.email, body.message)
     return {"ok": True, "emailed": emailed}
 

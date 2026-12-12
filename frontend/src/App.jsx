@@ -6,8 +6,14 @@ import Skills from "./components/Skills.jsx";
 import Focus from "./components/Focus.jsx";
 import AskAI from "./components/AskAI.jsx";
 import Contact from "./components/Contact.jsx";
+import Admin from "./components/Admin.jsx";
 
 export default function App() {
+  if (window.location.pathname.replace(/\/+$/, "") === "/admin") return <Admin />;
+  return <Portfolio />;
+}
+
+function Portfolio() {
   const [data, setData] = useState(null);
   const [projects, setProjects] = useState({ projects: [], source: "" });
   const [error, setError] = useState(false);
