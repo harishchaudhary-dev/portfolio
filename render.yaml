@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: harish-portfolio
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
